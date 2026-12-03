@@ -1,4 +1,4 @@
-import { makeState } from "./_shared.js";
+import { makeState } from "../lib/oauth-state.js";
 
 export default async (request) => {
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
