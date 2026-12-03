@@ -1,5 +1,5 @@
 import { getDatabase } from "@netlify/database";
-import { getCookie, validState } from "./_shared.js";
+import { encryptToken, getCookie, validState } from "./_shared.js";
 
 const clearStateCookie = "tiktok_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/.netlify/functions; Max-Age=0";
 const home = new URL("/", process.env.URL || "https://bisou-free-edits.netlify.app");
@@ -51,10 +51,12 @@ export default async (request) => {
     const now = Date.now();
     const accessExpiry = new Date(now + tokens.expires_in * 1000);
     const refreshExpiry = new Date(now + tokens.refresh_expires_in * 1000);
+    const encryptedAccessToken = encryptToken(tokens.access_token);
+    const encryptedRefreshToken = encryptToken(tokens.refresh_token);
     const db = getDatabase();
     await db.sql`INSERT INTO tiktok_tokens
       (open_id, access_token, refresh_token, access_token_expires_at, refresh_token_expires_at, scope, updated_at)
-      VALUES (${tokens.open_id}, ${tokens.access_token}, ${tokens.refresh_token}, ${accessExpiry}, ${refreshExpiry}, ${tokens.scope || ""}, NOW())
+      VALUES (${tokens.open_id}, ${encryptedAccessToken}, ${encryptedRefreshToken}, ${accessExpiry}, ${refreshExpiry}, ${tokens.scope || ""}, NOW())
       ON CONFLICT (open_id) DO UPDATE SET
         access_token = EXCLUDED.access_token,
         refresh_token = EXCLUDED.refresh_token,
