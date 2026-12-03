@@ -14,7 +14,7 @@ export default async (request) => {
 
   if (error) {
     home.searchParams.set("tiktok", "cancelled");
-    return Response.redirect(home, 302, { headers: { "Set-Cookie": clearStateCookie } });
+    return new Response(null, { status: 302, headers: { Location: home.toString(), "Set-Cookie": clearStateCookie, "Cache-Control": "no-store" } });
   }
   if (!code || !validState(signedCookie, returnedState)) {
     return new Response("Invalid or expired TikTok authorisation. Please try connecting again.", {
