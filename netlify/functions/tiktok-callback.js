@@ -1,11 +1,10 @@
 import { getDatabase } from "@netlify/database";
-import { encryptToken, getCookie, validState } from "./_shared.js";
+import { encryptToken, getCookie, validState } from "../lib/oauth-state.js";
 
 const clearStateCookie = "tiktok_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/.netlify/functions; Max-Age=0";
-const home = new URL("/", process.env.URL || "https://bisou-free-edits.netlify.app");
-
 export default async (request) => {
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
+  const home = new URL("/", process.env.URL || "https://bisou-free-edits.netlify.app");
   const incoming = new URL(request.url);
   const error = incoming.searchParams.get("error");
   const code = incoming.searchParams.get("code");
